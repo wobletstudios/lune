@@ -2,13 +2,14 @@
 --[[
 	_VERSION global must have the following format:
 
-	Lune LUNE_MAJOR.LUNE_MINOR.LUNE_PATCH+LUAU_VERSION
+	Lune LUNE_MAJOR.LUNE_MINOR.LUNE_PATCH[-PRE_RELEASE]+LUAU_VERSION
 
 	Examples:
 
 	Lune 0.0.0+0
 	Lune 1.0.0+500
 	Lune 0.11.22+9999
+	Lune 0.11.1-woblet.1+700
 ]]
 
 assert(_VERSION ~= nil, "_VERSION global is missing")
@@ -21,7 +22,13 @@ local versions = string.split(withoutPrefix, "+")
 assert(versions[1] ~= nil, "_VERSION global does not contain lune version")
 assert(versions[2] ~= nil, "_VERSION global does not contain luau version")
 
-local luneVersion = string.split(versions[1], ".")
+local preReleaseStart = string.find(versions[1], "-", 1, true)
+local coreVersion = if preReleaseStart
+	then string.sub(versions[1], 1, preReleaseStart - 1)
+	else versions[1]
+local preRelease = if preReleaseStart then string.sub(versions[1], preReleaseStart) else ""
+
+local luneVersion = string.split(coreVersion, ".")
 assert(luneVersion[1] ~= nil, "_VERSION global is missing lune major version")
 assert(luneVersion[2] ~= nil, "_VERSION global is missing lune minor version")
 assert(luneVersion[3] ~= nil, "_VERSION global is missing lune patch version")
@@ -37,10 +44,11 @@ assert(tonumber(luneVersion[3]) ~= nil, "_VERSION global lune patch version is n
 assert(tonumber(versions[2]) ~= nil, "_VERSION global luau version is not a number")
 
 local rebuilt = string.format(
-	"Lune %d.%d.%d+%d",
+	"Lune %d.%d.%d%s+%d",
 	tonumber(luneVersion[1]) :: number,
 	tonumber(luneVersion[2]) :: number,
 	tonumber(luneVersion[3]) :: number,
+	preRelease,
 	tonumber(versions[2]) :: number
 )
 
