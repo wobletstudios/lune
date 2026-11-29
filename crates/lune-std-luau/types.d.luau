@@ -39,6 +39,26 @@ export type LoadOptions = {
 }
 
 --[=[
+	@interface FunctionCoverage
+	@within Luau
+
+	The coverage of one function inside a chunk, as returned by `luau.coverage`.
+
+	This is a dictionary that contains the following values:
+
+	* `name` - The name of the function. This is `nil` for the chunk itself and for anonymous functions.
+	* `line` - The line the function is defined on.
+	* `depth` - How deeply the function is nested. The chunk itself has a depth of `0`.
+	* `hits` - A map from line number to the number of times that line has run. Lines that can not run are absent.
+]=]
+export type FunctionCoverage = {
+	name: string?,
+	line: number,
+	depth: number,
+	hits: { [number]: number },
+}
+
+--[=[
 	@class Luau
 
 	Built-in library for generating luau bytecode & functions.
@@ -117,6 +137,41 @@ end
 	@return luau chunk
 ]=]
 function luau.load(source: string, loadOptions: LoadOptions?): (...any) -> ...any
+	return nil :: any
+end
+
+--[=[
+	@within Luau
+
+	Reads the line coverage of a function and of every function defined inside it
+
+	The function must come from bytecode that was compiled with a `coverageLevel` of `1` or `2`,
+	otherwise no line will have any hits.
+
+	An error will be thrown if the function given isn't a Luau function.
+
+	### Example usage
+
+	```lua
+	local luau = require("@lune/luau")
+
+	local bytecode = luau.compile(source, { coverageLevel = 1 })
+	local chunk = luau.load(bytecode)
+
+	chunk()
+
+	for _, fn in luau.coverage(chunk) do
+		for line, count in fn.hits do
+			print(line, count)
+		end
+	end
+	```
+
+	@param fn The function to read the coverage of, most often a chunk returned by `luau.load`
+
+	@return one entry per function, starting with the function given
+]=]
+function luau.coverage(fn: (...any) -> ...any): { FunctionCoverage }
 	return nil :: any
 end
 

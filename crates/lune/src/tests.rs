@@ -109,6 +109,7 @@ create_tests! {
 #[cfg(feature = "std-luau")]
 create_tests! {
     luau_compile: "luau/compile",
+    luau_coverage: "luau/coverage",
     luau_load: "luau/load",
     luau_options: "luau/options",
     luau_safeenv: "luau/safeenv",

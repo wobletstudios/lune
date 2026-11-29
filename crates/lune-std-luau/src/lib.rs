@@ -29,6 +29,7 @@ pub fn module(lua: Lua) -> LuaResult<LuaTable> {
     TableBuilder::new(lua)?
         .with_function("compile", compile_source)?
         .with_function("load", load_source)?
+        .with_function("coverage", coverage_of)?
         .build_readonly()
 }
 
@@ -92,4 +93,34 @@ fn load_source(
     );
 
     Ok(function)
+}
+
+fn coverage_of(lua: &Lua, function: LuaFunction) -> LuaResult<LuaTable> {
+    if function.info().what == "C" {
+        return Err(LuaError::runtime(
+            "Coverage can only be read from a Luau function",
+        ));
+    }
+
+    let mut functions = Vec::new();
+    function.coverage(|info| functions.push(info));
+
+    let entries = lua.create_table_with_capacity(functions.len(), 0)?;
+    for info in functions {
+        let hits = lua.create_table()?;
+        for (line, count) in info.hits.into_iter().enumerate() {
+            if count >= 0 {
+                hits.raw_set(line, count)?;
+            }
+        }
+
+        let entry = lua.create_table_with_capacity(0, 4)?;
+        entry.raw_set("name", info.function)?;
+        entry.raw_set("line", info.line_defined)?;
+        entry.raw_set("depth", info.depth)?;
+        entry.raw_set("hits", hits)?;
+        entries.raw_push(entry)?;
+    }
+
+    Ok(entries)
 }
