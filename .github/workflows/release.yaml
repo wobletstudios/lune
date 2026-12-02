@@ -32,6 +32,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: Windows x86_64
+            runner-os: windows-2022
+            artifact-name: lune-${{ needs.init.outputs.version }}-windows-x86_64
+            cargo-target: x86_64-pc-windows-msvc
+
           - name: Linux x86_64
             runner-os: ubuntu-22.04
             artifact-name: lune-${{ needs.init.outputs.version }}-linux-x86_64
